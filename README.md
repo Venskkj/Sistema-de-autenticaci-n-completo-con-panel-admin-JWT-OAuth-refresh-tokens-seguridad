@@ -21,8 +21,8 @@ Sistema de autenticación completo con Node.js, SQLite, JWT y detección de IP.
 ## 🛠️ Instalación
 
 # Clonar el repositorio
-git clone https://github.com/tu-usuario/auth-system.git
-cd auth-system/nodejs-auth
+git clone https://github.com/Venskkj/Sistema-de-autenticaci-n-completo-con-panel-admin-JWT-OAuth-refresh-tokens-seguridad
+cd auth-system/Sistema-de-autenticaci-n-completo-con-panel-admin-JWT-OAuth-refresh-tokens-seguridad
 
 # Instalar dependencias
 npm install
