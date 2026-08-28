@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container" style="max-width: 900px;">
+        <div class="card panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Panel de Administración</h2>
+                    <p>Bienvenido, <span id="adminName">Administrador</span></p>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <a href="/panel" class="btn btn-secondary" style="width: auto; padding: 8px 16px;">Mi Panel</a>
+                    <button id="logoutBtn" class="btn btn-danger" style="width: auto;">Salir</button>
+                </div>
+            </div>
+
+            <!-- Estadísticas -->
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;">
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
+                    <div style="font-size: 24px; font-weight: 700; color: #2563eb;" id="totalUsers">0</div>
+                    <div style="font-size: 12px; color: #666;">Total Usuarios</div>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
+                    <div style="font-size: 24px; font-weight: 700; color: #16a34a;" id="totalAdmins">0</div>
+                    <div style="font-size: 12px; color: #666;">Administradores</div>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
+                    <div style="font-size: 24px; font-weight: 700; color: #6b7280;" id="totalUsersCount">0</div>
+                    <div style="font-size: 12px; color: #666;">Usuarios</div>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
+                    <div style="font-size: 24px; font-weight: 700; color: #f59e0b;" id="newUsers">0</div>
+                    <div style="font-size: 12px; color: #666;">Últimos 7 días</div>
+                </div>
+            </div>
+
+            <!-- Lista de usuarios -->
+            <div style="margin-top: 20px;">
+                <h3 style="margin-bottom: 12px;">Lista de Usuarios</h3>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                        <thead>
+                            <tr style="background: #f1f5f9;">
+                                <th style="padding: 10px; text-align: left;">Email</th>
+                                <th style="padding: 10px; text-align: left;">Nombre</th>
+                                <th style="padding: 10px; text-align: left;">Rol</th>
+                                <th style="padding: 10px; text-align: left;">Creado</th>
+                                <th style="padding: 10px; text-align: center;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 20px; color: #999;">
+                                    Cargando usuarios...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Ver historial de login -->
+    <div id="historyModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>Historial de Inicios de Sesión</h3>
+                <button class="modal-close" onclick="closeModal('historyModal')">&times;</button>
+            </div>
+            <div id="historyContent">
+                <p style="color: #666;">Seleccione un usuario para ver su historial</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const accessToken = localStorage.getItem('accessToken');
+        const userData = JSON.parse(localStorage.getItem('user') || 'null');
+
+        if (!accessToken || !userData) {
+            window.location.href = '/login';
+        }
+
+        // Verificar que es admin
+        if (userData.role !== 'admin') {
+            window.location.href = '/panel';
+        }
+
+        document.getElementById('adminName').textContent = userData.name || 'Administrador';
+
+        // ========================================
+        // FUNCIONES
+        // ========================================
+        function formatDate(timestamp) {
+            if (!timestamp) return 'No disponible';
+            const date = new Date(timestamp * 1000);
+            return date.toLocaleDateString('es-ES') + ' ' + date.toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'});
+        }
+
+        function showModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // ========================================
+        // CARGAR ESTADÍSTICAS
+        // ========================================
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/admin/stats', {
+                    headers: { 'Authorization': 'Bearer ' + accessToken }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('totalUsers').textContent = data.data.total_users || 0;
+                    document.getElementById('totalAdmins').textContent = data.data.admins || 0;
+                    document.getElementById('totalUsersCount').textContent = data.data.users || 0;
+                    document.getElementById('newUsers').textContent = data.data.last_7_days || 0;
+                }
+            } catch (error) {
+                console.error('Error al cargar estadísticas:', error);
+            }
+        }
+
+        // ========================================
+        // CARGAR USUARIOS
+        // ========================================
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/admin/users', {
+                    headers: { 'Authorization': 'Bearer ' + accessToken }
+                });
+                const data = await response.json();
+
+                const tbody = document.getElementById('usersTableBody');
+
+                if (!data.success || !data.data || data.data.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 20px; color: #999;">
+                                No hay usuarios registrados
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = data.data.map(user => `
+                    <tr style="border-bottom: 1px solid #f1f5f9;">
+                        <td style="padding: 10px;">${user.email}</td>
+                        <td style="padding: 10px;">${user.name}</td>
+                        <td style="padding: 10px;">
+                            <span style="background: ${user.role === 'admin' ? '#dbeafe' : '#f1f5f9'}; 
+                                         color: ${user.role === 'admin' ? '#2563eb' : '#6b7280'}; 
+                                         padding: 2px 12px; border-radius: 12px; font-size: 12px;">
+                                ${user.role || 'user'}
+                            </span>
+                        </td>
+                        <td style="padding: 10px; font-size: 12px;">${formatDate(user.createdAt)}</td>
+                        <td style="padding: 10px; text-align: center;">
+                            <button onclick="viewHistory('${user.id}')" style="background: #2563eb; color: white; border: none; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; margin-right: 4px;">
+                                Historial
+                            </button>
+                            ${user.role !== 'admin' ? `
+                            <button onclick="promoteUser('${user.id}')" style="background: #16a34a; color: white; border: none; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; margin-right: 4px;">
+                                Hacer Admin
+                            </button>
+                            ` : `
+                            <button onclick="demoteUser('${user.id}')" style="background: #f59e0b; color: white; border: none; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; margin-right: 4px;">
+                                Quitar Admin
+                            </button>
+                            `}
+                            <button onclick="deleteUser('${user.id}')" style="background: #dc2626; color: white; border: none; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 12px;">
+                                Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error al cargar usuarios:', error);
+                document.getElementById('usersTableBody').innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 20px; color: #dc2626;">
+                            Error al cargar usuarios
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // ========================================
+        // VER HISTORIAL
+        // ========================================
+        async function viewHistory(userId) {
+            try {
+                const response = await fetch(`/api/admin/users/${userId}/history`, {
+                    headers: { 'Authorization': 'Bearer ' + accessToken }
+                });
+                const data = await response.json();
+
+                const content = document.getElementById('historyContent');
+
+                if (!data.success || !data.data || data.data.length === 0) {
+                    content.innerHTML = `<p style="color: #666;">No hay registros de inicio de sesión para este usuario</p>`;
+                } else {
+                    content.innerHTML = `
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                                <thead>
+                                    <tr style="background: #f1f5f9;">
+                                        <th style="padding: 8px; text-align: left;">Fecha</th>
+                                        <th style="padding: 8px; text-align: left;">IP</th>
+                                        <th style="padding: 8px; text-align: left;">País</th>
+                                        <th style="padding: 8px; text-align: left;">Dispositivo</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.data.map(record => `
+                                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                                            <td style="padding: 8px;">${formatDate(record.loginTime)}</td>
+                                            <td style="padding: 8px; font-size: 12px;">${record.ip || 'N/A'}</td>
+                                            <td style="padding: 8px;">${record.country || 'N/A'}</td>
+                                            <td style="padding: 8px;">${record.device || 'N/A'}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                }
+
+                showModal('historyModal');
+            } catch (error) {
+                alert('Error al cargar historial');
+            }
+        }
+
+        // ========================================
+        // PROMOVER/DEGRADAR USUARIO
+        // ========================================
+        async function promoteUser(userId) {
+            if (!confirm('¿Estás seguro de hacer admin a este usuario?')) return;
+
+            try {
+                const response = await fetch('/api/admin/users/role', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + accessToken
+                    },
+                    body: JSON.stringify({ userId, role: 'admin' })
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Usuario promovido a admin correctamente');
+                    loadUsers();
+                } else {
+                    alert(data.error || 'Error al promover usuario');
+                }
+            } catch (error) {
+                alert('Error de conexión');
+            }
+        }
+
+        async function demoteUser(userId) {
+            if (!confirm('¿Estás seguro de quitarle permisos de admin a este usuario?')) return;
+
+            try {
+                const response = await fetch('/api/admin/users/role', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + accessToken
+                    },
+                    body: JSON.stringify({ userId, role: 'user' })
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Usuario degradado correctamente');
+                    loadUsers();
+                } else {
+                    alert(data.error || 'Error al degradar usuario');
+                }
+            } catch (error) {
+                alert('Error de conexión');
+            }
+        }
+
+        // ========================================
+        // ELIMINAR USUARIO
+        // ========================================
+        async function deleteUser(userId) {
+            if (!confirm('¿Estás seguro de eliminar este usuario? Esta acción no se puede deshacer.')) return;
+
+            try {
+                const response = await fetch(`/api/admin/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + accessToken
+                    }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Usuario eliminado correctamente');
+                    loadUsers();
+                    loadStats();
+                } else {
+                    alert(data.error || 'Error al eliminar usuario');
+                }
+            } catch (error) {
+                alert('Error de conexión');
+            }
+        }
+
+        // ========================================
+        // CERRAR SESIÓN
+        // ========================================
+        document.getElementById('logoutBtn').addEventListener('click', async function() {
+            try {
+                await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + accessToken }
+                });
+            } catch (error) {}
+
+            localStorage.clear();
+            window.location.href = '/login';
+        });
+
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('historyModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal('historyModal');
+            }
+        });
+
+        // ========================================
+        // INICIALIZAR
+        // ========================================
+        loadStats();
+        loadUsers();
+    </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="logo">Auth</div>
+            <h1>Iniciar Sesión</h1>
+            <p class="subtitle">Ingrese sus credenciales</p>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Correo Electrónico</label>
+                    <input type="email" id="email" placeholder="usuario@ejemplo.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="password" placeholder="Ingrese su contraseña" required>
+                </div>
+
+                <div id="message" class="message"></div>
+                
+                <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+            </form>
+            
+            <div class="links">
+                <a href="/register">¿No tiene cuenta? Regístrese</a>
+                <a href="/">Volver al inicio</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const message = document.getElementById('message');
+
+            message.className = 'message';
+            message.textContent = '';
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    localStorage.setItem('accessToken', data.data.tokens.accessToken);
+                    localStorage.setItem('refreshToken', data.data.tokens.refreshToken);
+                    localStorage.setItem('user', JSON.stringify(data.data.user));
+                    
+                    message.className = 'message success';
+                    message.textContent = 'Inicio de sesión exitoso';
+                    
+                    setTimeout(() => {
+                        window.location.href = '/panel';
+                    }, 1000);
+                } else {
+                    message.className = 'message error';
+                    message.textContent = data.error || 'Credenciales inválidas';
+                }
+            } catch (error) {
+                message.className = 'message error';
+                message.textContent = 'Error de conexión';
+            }
+        });
+    </script>
+</body>
+</html>

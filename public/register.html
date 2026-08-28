@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Usuario</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="logo">Auth</div>
+            <h1>Crear Cuenta</h1>
+            <p class="subtitle">Complete el formulario</p>
+            
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="name" placeholder="Tu nombre" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Correo Electrónico</label>
+                    <input type="email" id="email" placeholder="usuario@ejemplo.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="password" placeholder="Mínimo 8 caracteres" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Confirmar Contraseña</label>
+                    <input type="password" id="confirmPassword" placeholder="Repita la contraseña" required>
+                </div>
+
+                <div id="message" class="message"></div>
+                
+                <button type="submit" class="btn btn-primary">Registrarse</button>
+            </form>
+            
+            <div class="links">
+                <a href="/login">¿Ya tiene cuenta? Inicie sesión</a>
+                <a href="/">Volver al inicio</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const message = document.getElementById('message');
+
+            message.className = 'message';
+            message.textContent = '';
+
+            if (password !== confirmPassword) {
+                message.className = 'message error';
+                message.textContent = 'Las contraseñas no coinciden';
+                return;
+            }
+
+            if (password.length < 8) {
+                message.className = 'message error';
+                message.textContent = 'La contraseña debe tener al menos 8 caracteres';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    message.className = 'message success';
+                    message.textContent = 'Cuenta creada exitosamente';
+                    
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 1500);
+                } else {
+                    message.className = 'message error';
+                    message.textContent = data.error || 'Error al registrar usuario';
+                }
+            } catch (error) {
+                message.className = 'message error';
+                message.textContent = 'Error de conexión';
+            }
+        });
+    </script>
+</body>
+</html>

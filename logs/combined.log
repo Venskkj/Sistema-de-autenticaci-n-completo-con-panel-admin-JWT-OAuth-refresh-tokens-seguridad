@@ -1,0 +1,14 @@
+{"level":"warn","message":"Email service not configured","service":"auth-service","timestamp":"2026-08-27 07:03:49"}
+{"level":"error","message":"❌ Error conectando a MongoDB: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017","service":"auth-service","timestamp":"2026-08-27 07:03:54"}
+{"level":"warn","message":"Email service not configured","service":"auth-service","timestamp":"2026-08-27 07:09:27"}
+{"level":"error","message":"❌ Error conectando a MongoDB: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017","service":"auth-service","timestamp":"2026-08-27 07:09:32"}
+{"level":"warn","message":"Email service not configured","service":"auth-service","timestamp":"2026-08-27 07:14:03"}
+{"level":"error","message":"❌ Error conectando a MongoDB: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017","service":"auth-service","timestamp":"2026-08-27 07:14:08"}
+{"level":"warn","message":"Email service not configured","service":"auth-service","timestamp":"2026-08-27 07:20:25"}
+{"level":"error","message":"❌ Error conectando a MongoDB: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017","service":"auth-service","timestamp":"2026-08-27 07:20:30"}
+{"level":"warn","message":"Email service not configured","service":"auth-service","timestamp":"2026-08-27 07:24:24"}
+{"level":"error","message":"❌ Error conectando a MongoDB: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017","service":"auth-service","timestamp":"2026-08-27 07:24:29"}
+{"level":"warn","message":"Email service not configured","service":"auth-service","timestamp":"2026-08-27 07:26:32"}
+{"level":"error","message":"Registration error: Operation `users.findOne()` buffering timed out after 10000ms","service":"auth-service","timestamp":"2026-08-27 07:29:52"}
+{"level":"error","message":"Registration error: Operation `users.findOne()` buffering timed out after 10000ms","service":"auth-service","timestamp":"2026-08-27 07:31:07"}
+{"level":"error","message":"Register controller error: AuthService.register is not a function","service":"auth-service","timestamp":"2026-08-27 07:32:52"}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auth System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="logo">Auth</div>
+            <h1>Sistema de Autenticación</h1>
+            <p class="subtitle">Acceda a su cuenta o regístrese para comenzar</p>
+            
+            <div class="features">
+                <span>Seguro</span>
+                <span>Rápido</span>
+                <span>Confiable</span>
+            </div>
+
+            <div class="buttons">
+                <a href="/login" class="btn btn-primary">Iniciar Sesión</a>
+                <a href="/register" class="btn btn-secondary">Registrarse</a>
+            </div>
+
+            <p class="footer-text">Todos los datos están protegidos</p>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const token = localStorage.getItem('accessToken');
+            if (token) {
+                fetch('/api/auth/profile', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.href = '/panel';
+                    }
+                })
+                .catch(() => {});
+            }
+        })();
+    </script>
+</body>
+</html>

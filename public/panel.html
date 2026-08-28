@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Usuario</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container" style="max-width: 750px;">
+        <div class="card panel">
+            <!-- HEADER -->
+            <div class="panel-header">
+                <div>
+                    <h2>Panel de Usuario</h2>
+                    <p>Bienvenido, <span id="userNameDisplay">Usuario</span></p>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span id="userRoleBadge" style="background: #e2e8f0; padding: 4px 16px; border-radius: 12px; font-size: 13px; font-weight: 500; color: #475569;">Usuario</span>
+                    <button id="logoutBtn" class="btn btn-danger" style="width: auto; padding: 8px 20px;">Salir</button>
+                </div>
+            </div>
+
+            <!-- PERFIL Y AVATAR -->
+            <div style="display: flex; gap: 24px; align-items: center; margin-bottom: 24px; padding: 20px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;">
+                <div style="position: relative; flex-shrink: 0;">
+                    <img id="userAvatar" src="" alt="Avatar" 
+                         style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid #2563eb; cursor: pointer; background: #e2e8f0;">
+                    <div style="position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); background: #2563eb; color: white; padding: 4px 14px; border-radius: 12px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 2px solid white;" 
+                         onclick="document.getElementById('avatarInput').click()">
+                        Cambiar foto
+                    </div>
+                    <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+                </div>
+                <div>
+                    <h3 id="userName" style="margin: 0; font-size: 20px; color: #0f172a;">-</h3>
+                    <p style="color: #64748b; margin: 4px 0; font-size: 14px;" id="userEmail">-</p>
+                    <p style="color: #94a3b8; font-size: 12px; margin: 0;">ID: <span id="userId" style="font-family: monospace;">-</span></p>
+                </div>
+            </div>
+
+            <!-- INFORMACION DE LA CUENTA -->
+            <h4 style="color: #334155; margin-bottom: 12px; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">Informacion de la Cuenta</h4>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="label">Rol</span>
+                    <span class="value" id="userRole">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Fecha de registro</span>
+                    <span class="value" id="createdAt">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Ultimo acceso</span>
+                    <span class="value" id="lastLogin">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Estado</span>
+                    <span class="value" style="color: #16a34a; font-weight: 600;">Activo</span>
+                </div>
+            </div>
+
+            <!-- INFORMACION DE REGISTRO -->
+            <h4 style="color: #334155; margin: 20px 0 12px 0; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">Informacion de Registro</h4>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="label">IP</span>
+                    <span class="value" id="createdIp" style="font-size: 13px; font-family: monospace;">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Pais</span>
+                    <span class="value" id="createdCountry">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Ciudad</span>
+                    <span class="value" id="createdCity">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Dispositivo</span>
+                    <span class="value" id="createdDevice">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Navegador</span>
+                    <span class="value" id="createdBrowser">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Sistema Operativo</span>
+                    <span class="value" id="createdOs">-</span>
+                </div>
+            </div>
+
+            <!-- ULTIMO ACCESO -->
+            <h4 style="color: #334155; margin: 20px 0 12px 0; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">Ultimo Acceso</h4>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="label">IP</span>
+                    <span class="value" id="lastLoginIp" style="font-size: 13px; font-family: monospace;">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Pais</span>
+                    <span class="value" id="lastLoginCountry">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Ciudad</span>
+                    <span class="value" id="lastLoginCity">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Dispositivo</span>
+                    <span class="value" id="lastLoginDevice">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Navegador</span>
+                    <span class="value" id="lastLoginBrowser">-</span>
+                </div>
+            </div>
+
+            <!-- ACCIONES -->
+            <h4 style="color: #334155; margin: 20px 0 12px 0; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">Acciones</h4>
+            <div class="panel-actions">
+                <button id="changePasswordBtn" class="btn btn-primary">Cambiar Contrasena</button>
+                <button id="editProfileBtn" class="btn btn-secondary">Editar Perfil</button>
+                <button id="refreshDataBtn" class="btn btn-secondary">Actualizar Datos</button>
+                <button id="historyBtn" class="btn btn-secondary">Ver Historial</button>
+            </div>
+
+            <div class="panel-footer">
+                <a href="/">Volver al inicio</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CAMBIAR CONTRASENA -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Cambiar Contrasena</h3>
+                <button class="modal-close" id="closePasswordModal">×</button>
+            </div>
+            <form id="changePasswordForm">
+                <div class="form-group">
+                    <label>Contrasena Actual</label>
+                    <input type="password" id="currentPassword" placeholder="Ingrese su contrasena actual" required>
+                </div>
+                <div class="form-group">
+                    <label>Nueva Contrasena</label>
+                    <input type="password" id="newPassword" placeholder="Minimo 8 caracteres" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirmar Contrasena</label>
+                    <input type="password" id="confirmNewPassword" placeholder="Repita la nueva contrasena" required>
+                </div>
+                <div id="passwordMessage" class="message"></div>
+                <button type="submit" class="btn btn-primary">Actualizar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: EDITAR PERFIL -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Perfil</h3>
+                <button class="modal-close" id="closeProfileModal">×</button>
+            </div>
+            <form id="editProfileForm">
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" id="editName" placeholder="Tu nombre" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="editEmail" placeholder="tu@email.com" required>
+                </div>
+                <div id="profileMessage" class="message"></div>
+                <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: HISTORIAL DE LOGIN -->
+    <div id="historyModal" class="modal">
+        <div class="modal-content" style="max-width: 650px;">
+            <div class="modal-header">
+                <h3>Historial de Inicios de Sesion</h3>
+                <button class="modal-close" id="closeHistoryModal">×</button>
+            </div>
+            <div id="historyContent" style="max-height: 350px; overflow-y: auto;">
+                <p style="color: #94a3b8; text-align: center; padding: 30px;">Cargando historial...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // FUNCIONES UTILES
+        // ========================================
+        function formatDate(timestamp) {
+            if (!timestamp) return 'No disponible';
+            const date = new Date(timestamp * 1000);
+            return date.toLocaleDateString('es-ES') + ' ' + date.toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'});
+        }
+
+        function showModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // ========================================
+        // CARGAR DATOS DEL USUARIO
+        // ========================================
+        const accessToken = localStorage.getItem('accessToken');
+        const userData = JSON.parse(localStorage.getItem('user') || 'null');
+
+        if (!accessToken || !userData) {
+            window.location.href = '/login';
+        }
+
+        // Avatar - si tiene foto guardada la usa, sino genera una inicial
+        const avatarUrl = userData.avatar || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(userData.name || 'Usuario') + '&background=2563eb&color=fff&size=200&bold=true';
+        document.getElementById('userAvatar').src = avatarUrl;
+
+        // Informacion basica
+        document.getElementById('userId').textContent = userData.id || 'No disponible';
+        document.getElementById('userName').textContent = userData.name || 'No disponible';
+        document.getElementById('userNameDisplay').textContent = userData.name || 'Usuario';
+        document.getElementById('userEmail').textContent = userData.email || 'No disponible';
+        document.getElementById('userRole').textContent = userData.role || 'Usuario';
+        document.getElementById('userRoleBadge').textContent = userData.role || 'Usuario';
+        document.getElementById('createdAt').textContent = formatDate(userData.createdAt);
+        document.getElementById('lastLogin').textContent = formatDate(userData.lastLogin) || 'Primer inicio';
+
+        // Informacion de registro
+        document.getElementById('createdIp').textContent = userData.createdIp || 'No registrada';
+        document.getElementById('createdCountry').textContent = userData.createdCountry || 'No registrado';
+        document.getElementById('createdCity').textContent = userData.createdCity || 'No registrado';
+        document.getElementById('createdDevice').textContent = userData.createdDevice || 'No registrado';
+        document.getElementById('createdBrowser').textContent = userData.createdBrowser || 'No registrado';
+        document.getElementById('createdOs').textContent = userData.createdOs || 'No registrado';
+
+        // Ultimo acceso
+        document.getElementById('lastLoginIp').textContent = userData.lastLoginIp || 'No registrada';
+        document.getElementById('lastLoginCountry').textContent = userData.lastLoginCountry || 'No registrado';
+        document.getElementById('lastLoginCity').textContent = userData.lastLoginCity || 'No registrado';
+        document.getElementById('lastLoginDevice').textContent = userData.lastLoginDevice || 'No registrado';
+        document.getElementById('lastLoginBrowser').textContent = userData.lastLoginBrowser || 'No registrado';
+
+        // ========================================
+        // CAMBIAR AVATAR - SUBIR FOTO
+        // ========================================
+        document.getElementById('avatarInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) {
+                return;
+            }
+
+            // Validar que sea una imagen
+            if (!file.type.startsWith('image/')) {
+                alert('Por favor seleccione una imagen valida (JPG, PNG, GIF)');
+                this.value = '';
+                return;
+            }
+
+            // Validar tamaño (max 2MB)
+            if (file.size > 2 * 1024 * 1024) {
+                alert('La imagen no debe superar los 2MB');
+                this.value = '';
+                return;
+            }
+
+            // Mostrar preview
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const imageData = event.target.result;
+                document.getElementById('userAvatar').src = imageData;
+            };
+            reader.readAsDataURL(file);
+
+            // Subir al servidor
+            const formData = new FormData();
+            formData.append('avatar', file);
+
+            // Mostrar mensaje de carga
+            const avatarImg = document.getElementById('userAvatar');
+            avatarImg.style.opacity = '0.5';
+
+            fetch('/api/auth/avatar', {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + accessToken
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                avatarImg.style.opacity = '1';
+                if (data.success) {
+                    // Actualizar el avatar en localStorage
+                    userData.avatar = data.avatarUrl || document.getElementById('userAvatar').src;
+                    localStorage.setItem('user', JSON.stringify(userData));
+                    alert('Foto de perfil actualizada correctamente');
+                } else {
+                    alert(data.error || 'Error al actualizar la foto de perfil');
+                    // Revertir el avatar
+                    document.getElementById('userAvatar').src = avatarUrl;
+                }
+            })
+            .catch(error => {
+                avatarImg.style.opacity = '1';
+                alert('Error de conexion al actualizar la foto');
+                document.getElementById('userAvatar').src = avatarUrl;
+            });
+        });
+
+        // ========================================
+        // MODALES - CERRAR CON BOTON X
+        // ========================================
+        document.getElementById('closePasswordModal').addEventListener('click', function() {
+            closeModal('passwordModal');
+        });
+
+        document.getElementById('closeProfileModal').addEventListener('click', function() {
+            closeModal('profileModal');
+        });
+
+        document.getElementById('closeHistoryModal').addEventListener('click', function() {
+            closeModal('historyModal');
+        });
+
+        // Cerrar modales al hacer clic fuera
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+
+        // Cerrar modales con ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+            }
+        });
+
+        // ========================================
+        // CAMBIAR CONTRASENA
+        // ========================================
+        document.getElementById('changePasswordBtn').addEventListener('click', function() {
+            showModal('passwordModal');
+            document.getElementById('passwordMessage').className = 'message';
+            document.getElementById('passwordMessage').textContent = '';
+            document.getElementById('changePasswordForm').reset();
+        });
+
+        document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+            const message = document.getElementById('passwordMessage');
+
+            if (newPassword !== confirmNewPassword) {
+                message.className = 'message error';
+                message.textContent = 'Las contrasenas no coinciden';
+                return;
+            }
+
+            if (newPassword.length < 8) {
+                message.className = 'message error';
+                message.textContent = 'La contrasena debe tener al menos 8 caracteres';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + accessToken
+                    },
+                    body: JSON.stringify({ currentPassword, newPassword })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    message.className = 'message success';
+                    message.textContent = 'Contrasena actualizada correctamente';
+                    setTimeout(() => {
+                        closeModal('passwordModal');
+                    }, 1500);
+                } else {
+                    message.className = 'message error';
+                    message.textContent = data.error || 'Error al cambiar contrasena';
+                }
+            } catch (error) {
+                message.className = 'message error';
+                message.textContent = 'Error de conexion';
+            }
+        });
+
+        // ========================================
+        // EDITAR PERFIL
+        // ========================================
+        document.getElementById('editProfileBtn').addEventListener('click', function() {
+            document.getElementById('editName').value = userData.name || '';
+            document.getElementById('editEmail').value = userData.email || '';
+            document.getElementById('profileMessage').className = 'message';
+            document.getElementById('profileMessage').textContent = '';
+            showModal('profileModal');
+        });
+
+        document.getElementById('editProfileForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('editName').value;
+            const email = document.getElementById('editEmail').value;
+            const message = document.getElementById('profileMessage');
+
+            try {
+                const response = await fetch('/api/auth/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + accessToken
+                    },
+                    body: JSON.stringify({ name, email })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    message.className = 'message success';
+                    message.textContent = 'Perfil actualizado correctamente';
+                    
+                    userData.name = name;
+                    userData.email = email;
+                    localStorage.setItem('user', JSON.stringify(userData));
+                    
+                    document.getElementById('userName').textContent = name;
+                    document.getElementById('userNameDisplay').textContent = name;
+                    document.getElementById('userEmail').textContent = email;
+                    
+                    // Actualizar avatar con las nuevas iniciales si no tiene foto
+                    if (!userData.avatar) {
+                        document.getElementById('userAvatar').src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(name) + '&background=2563eb&color=fff&size=200&bold=true';
+                    }
+
+                    setTimeout(() => {
+                        closeModal('profileModal');
+                    }, 1500);
+                } else {
+                    message.className = 'message error';
+                    message.textContent = data.error || 'Error al actualizar perfil';
+                }
+            } catch (error) {
+                message.className = 'message error';
+                message.textContent = 'Error de conexion';
+            }
+        });
+
+        // ========================================
+        // HISTORIAL DE LOGIN
+        // ========================================
+        document.getElementById('historyBtn').addEventListener('click', async function() {
+            showModal('historyModal');
+            document.getElementById('historyContent').innerHTML = '<p style="color: #94a3b8; text-align: center; padding: 30px;">Cargando historial...</p>';
+
+            try {
+                const response = await fetch('/api/auth/history', {
+                    headers: {
+                        'Authorization': 'Bearer ' + accessToken
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.data && data.data.length > 0) {
+                    let html = '<table style="width: 100%; border-collapse: collapse; font-size: 13px;">';
+                    html += '<thead><tr style="background: #f1f5f9;">';
+                    html += '<th style="padding: 10px; text-align: left; font-weight: 600;">Fecha</th>';
+                    html += '<th style="padding: 10px; text-align: left; font-weight: 600;">IP</th>';
+                    html += '<th style="padding: 10px; text-align: left; font-weight: 600;">Pais</th>';
+                    html += '<th style="padding: 10px; text-align: left; font-weight: 600;">Dispositivo</th>';
+                    html += '</tr></thead><tbody>';
+
+                    data.data.forEach(record => {
+                        html += '<tr style="border-bottom: 1px solid #f1f5f9;">';
+                        html += `<td style="padding: 10px;">${formatDate(record.loginTime)}</td>`;
+                        html += `<td style="padding: 10px; font-family: monospace; font-size: 12px;">${record.ip || 'N/A'}</td>`;
+                        html += `<td style="padding: 10px;">${record.country || 'N/A'}</td>`;
+                        html += `<td style="padding: 10px;">${record.device || 'N/A'}</td>`;
+                        html += '</tr>';
+                    });
+
+                    html += '</tbody></table>';
+                    document.getElementById('historyContent').innerHTML = html;
+                } else {
+                    document.getElementById('historyContent').innerHTML = '<p style="color: #94a3b8; text-align: center; padding: 30px;">No hay registros de inicio de sesion</p>';
+                }
+            } catch (error) {
+                document.getElementById('historyContent').innerHTML = '<p style="color: #dc2626; text-align: center; padding: 30px;">Error al cargar historial</p>';
+            }
+        });
+
+        // ========================================
+        // ACTUALIZAR DATOS
+        // ========================================
+        document.getElementById('refreshDataBtn').addEventListener('click', async function() {
+            try {
+                const response = await fetch('/api/auth/profile', {
+                    headers: { 'Authorization': 'Bearer ' + accessToken }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const user = data.data;
+                    localStorage.setItem('user', JSON.stringify(user));
+                    location.reload();
+                }
+            } catch (error) {
+                alert('Error al actualizar datos');
+            }
+        });
+
+        // ========================================
+        // CERRAR SESION
+        // ========================================
+        document.getElementById('logoutBtn').addEventListener('click', async function() {
+            try {
+                await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + accessToken }
+                });
+            } catch (error) {}
+
+            localStorage.clear();
+            window.location.href = '/login';
+        });
+    </script>
+</body>
+</html>
